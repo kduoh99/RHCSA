@@ -467,3 +467,26 @@ ls -la /root/natashafiles
 </details>
 
 ---
+
+### 1-10. 문자열 찾기
+
+> 다음 조건에 따라 문자열을 검색하여 저장하시오.
+> * `/usr/share/dict/words` 파일에서 문자열 `ich`가 포함된 모든 행을 찾아 `/root/lines` 파일에 저장해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 문자열 검색 후 저장
+grep ich /usr/share/dict/words > /root/lines
+```
+
+#### 검증
+```bash
+cat /root/lines
+```
+* `/root/lines` 내 `ich` 포함 행 저장 확인
+
+</details>
+
+---
