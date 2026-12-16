@@ -593,3 +593,56 @@ getfacl /groups/accounting
 </details>
 
 ---
+
+### 1-13-1. 로컬 계정 생성
+
+> 다음 조건에 따라 로컬 계정을 생성하시오.
+> * UID가 `2334`이고 비밀번호가 `souspolo`인 `unilao` 사용자를 생성해야 한다.
+> * `unilao` 사용자는 대화형 셸에 접근할 수 없어야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. unilao 계정 생성, 비대화형 셸 설정
+useradd -u 2334 -s /sbin/nologin unilao
+
+# 2. unilao 비밀번호 설정
+passwd unilao
+```
+
+#### 검증
+```bash
+id unilao
+grep unilao /etc/passwd /etc/shadow
+```
+* `unilao`의 UID(`2334`), 로그인 셸(`/sbin/nologin`), 비밀번호 설정 확인
+
+</details>
+
+---
+
+### 1-13-2. 로컬 계정 수정
+
+> 다음 조건에 따라 로컬 계정을 수정하시오.
+> * `sam` 사용자의 기본 로그인 셸을 `/bin/bash`로 변경해야 한다.
+> * `sam` 계정의 만료일을 `2029-12-21`로 설정해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. sam 기본 로그인 셸, 계정 만료일 설정
+usermod -s /bin/bash -e 2029-12-21 sam
+```
+
+#### 검증
+```bash
+grep sam /etc/passwd
+chage -l sam
+```
+* `sam`의 기본 셸(`/bin/bash`), 계정 만료일(`Dec 21, 2029`) 확인
+
+</details>
+
+---
