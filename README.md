@@ -291,3 +291,65 @@ cat /etc/cron.allow
 </details>
 
 ---
+
+### 1-6-1. 협업 디렉터리 설정
+
+> 다음 조건에 따라 협업 디렉터리를 구성하시오.
+> * `/home/manager` 디렉터리를 생성해야 한다.
+> * `/home/manager`의 그룹 소유권을 `sysadms` 그룹으로 지정해야 한다.
+> * `sysadms` 그룹 구성원에게는 모든 권한을 부여하고, `root`를 제외한 다른 사용자에게는 권한이 없어야 한다.
+> * 향후 `/home/manager` 아래에 생성되는 파일은 동일한 그룹 소유권을 가져야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. /home/manager 생성, 그룹과 권한 설정
+mkdir /home/manager
+chown :sysadms /home/manager
+chmod 2770 /home/manager
+```
+
+#### 검증
+```bash
+ls -ld /home/manager
+touch /home/manager/testfile
+ls -l /home/manager/testfile
+rm -f /home/manager/testfile
+```
+* `/home/manager` 권한(`drwxrws---`), 그룹 소유권(`sysadms`) 확인
+* 신규 파일의 그룹 소유권(`sysadms`) 상속 확인
+
+#### 참고
+* `chmod 2770`: SetGID(`2`) 설정 시 디렉터리 내 신규 파일에 그룹 소유권 상속
+
+</details>
+
+---
+
+### 1-6-2. 공유 디렉터리 삭제 제한 설정
+
+> 다음 조건에 따라 공유 디렉터리를 구성하시오.
+> * 모든 사용자가 파일을 생성할 수 있지만, 본인이 생성한 파일만 삭제할 수 있는 `/shared/projects` 디렉터리를 생성해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. /shared/projects 생성, 권한 설정
+mkdir -p /shared/projects
+chmod 1777 /shared/projects
+```
+
+#### 검증
+```bash
+ls -ld /shared/projects
+```
+* `/shared/projects` 전체 쓰기 권한, Sticky Bit(`drwxrwxrwt`) 확인
+
+#### 참고
+* `chmod 1777`: Sticky Bit(`1`) 설정 시 본인 소유 파일만 삭제 가능
+
+</details>
+
+---
