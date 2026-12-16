@@ -441,3 +441,29 @@ systemctl is-enabled autofs
 </details>
 
 ---
+
+### 1-9. 파일 찾기
+
+> 다음 조건에 따라 파일과 디렉터리를 검색하여 복사하시오.
+> * 사용자 `natasha` 소유의 모든 파일과 디렉터리를 찾아 `/root/natashafiles` 디렉터리에 복사해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 대상 디렉터리 생성
+mkdir /root/natashafiles
+
+# 2. natasha 소유 파일, 디렉터리 검색 후 복사
+find / -user natasha -exec cp -ap {} /root/natashafiles/ \;
+```
+
+#### 검증
+```bash
+ls -la /root/natashafiles
+```
+* `/root/natashafiles` 내 `natasha` 소유 파일, 디렉터리 복사 확인
+
+</details>
+
+---
