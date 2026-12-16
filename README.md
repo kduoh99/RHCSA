@@ -543,3 +543,53 @@ tar -tvf /root/backup.tar.gz
 </details>
 
 ---
+
+### 1-12. 파일 권한
+
+> 다음 조건에 따라 파일과 디렉터리의 권한을 구성하시오.
+> * `/etc/fstab`을 `/var/tmp/fstab`으로 복사해야 한다.
+> * `/var/tmp/fstab`의 소유자는 `root` 사용자여야 한다.
+> * `/var/tmp/fstab`의 그룹 소유권은 `root` 그룹이어야 한다.
+> * 누구도 `/var/tmp/fstab`을 실행할 수 없어야 한다.
+> * `natasha` 사용자는 `/var/tmp/fstab`을 읽고 쓸 수 있어야 한다.
+> * `harry` 사용자는 `/var/tmp/fstab`을 읽거나 쓸 수 없어야 한다.
+> * 현재와 향후의 모든 기타 사용자는 `/var/tmp/fstab`을 읽을 수 있어야 한다.
+> * `finance` 그룹에 `/groups/accounting` 디렉터리와 내부에 새로 생성되는 파일에 대한 읽기와 실행 권한을 부여해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 파일 복사, 기본 소유권과 권한 설정
+cp /etc/fstab /var/tmp/fstab
+chown root:root /var/tmp/fstab
+chmod 644 /var/tmp/fstab
+
+# 2. /var/tmp/fstab ACL 설정
+setfacl -m u:natasha:rw /var/tmp/fstab
+setfacl -m u:harry:--- /var/tmp/fstab
+setfacl -m o::r /var/tmp/fstab
+
+# 3. /groups/accounting ACL, 기본 ACL 설정
+setfacl -m g:finance:rx /groups/accounting
+setfacl -d -m g:finance:rx /groups/accounting
+```
+
+#### 검증
+```bash
+ls -l /var/tmp/fstab
+getfacl /var/tmp/fstab
+getfacl /groups/accounting
+```
+* `/var/tmp/fstab`의 `root:root` 소유권, 실행 권한 미부여 확인
+* `natasha`(`rw-`), `harry`(`---`), `other`(`r--`) 권한 확인
+* `/groups/accounting`의 `finance` 그룹(`r-x`), 기본 ACL(`default:group:finance:r-x`) 확인
+
+#### 참고
+* `setfacl -m`: ACL 규칙 추가, 수정 (`u:<사용자>:<권한>`, `g:<그룹>:<권한>`, `o::<권한>`)
+* `setfacl -d`: 디렉터리 내 신규 파일에 상속되는 기본 ACL 설정
+* `chmod` 선행: `setfacl` 이후 실행 시 ACL `mask` 권한이 덮어쓰이므로 먼저 적용
+
+</details>
+
+---
