@@ -646,3 +646,136 @@ chage -l sam
 </details>
 
 ---
+
+### 1-14-1. Systemd Timer 설정
+
+> 다음 조건에 따라 Systemd 서비스와 타이머를 구성하시오.
+> * `logger`를 사용해 시스템 로그에 `Time for Break!`를 기록하는 `/usr/local/bin/notify.sh` 스크립트를 생성하고 실행 권한을 부여해야 한다.
+> * 해당 스크립트를 실행하는 `notify.service` 유닛을 생성해야 한다.
+> * 매일 오전 7시에 `notify.service`를 실행하는 `notify.timer` 유닛을 생성해야 한다.
+> * `notify.timer`가 활성화되고 부팅 시 자동 실행되도록 설정해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. notify.sh 스크립트 생성, 실행 권한 부여
+vi /usr/local/bin/notify.sh
+```
+```bash
+#!/bin/bash
+logger "Time for Break!"
+```
+```bash
+chmod +x /usr/local/bin/notify.sh
+
+# 2. notify.service 유닛 생성
+vi /etc/systemd/system/notify.service
+```
+```text
+[Unit]
+Description=Break Notification Service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/notify.sh
+```
+```bash
+# 3. notify.timer 유닛 생성
+vi /etc/systemd/system/notify.timer
+```
+```text
+[Unit]
+Description=Run notify.service daily at 7:00 AM
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+
+[Install]
+WantedBy=timers.target
+```
+```bash
+# 4. 데몬 리로드, 타이머 활성화
+systemctl daemon-reload
+systemctl enable --now notify.timer
+```
+
+#### 검증
+```bash
+systemctl list-timers --all
+systemctl is-enabled notify.timer
+```
+* `notify.timer` 활성화, `enabled` 상태 확인
+
+</details>
+
+---
+
+### 1-14-2. Systemd Timer 설정
+
+> 다음 조건에 따라 Systemd 서비스와 타이머를 구성하시오.
+> * `/var/log/system-check.log` 파일에 현재 날짜를 추가하는 `/usr/local/bin/system-check.sh` 스크립트를 생성하고 실행 권한을 부여해야 한다.
+> * 해당 스크립트를 실행하는 `system-check.service` 유닛을 생성해야 한다.
+> * 매분 `system-check.service`를 실행하는 `system-check.timer` 유닛을 생성해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. system-check.sh 스크립트 생성, 실행 권한 부여
+vi /usr/local/bin/system-check.sh
+```
+```bash
+#!/bin/bash
+date >> /var/log/system-check.log
+```
+```bash
+chmod +x /usr/local/bin/system-check.sh
+
+# 2. system-check.service 유닛 생성
+vi /etc/systemd/system/system-check.service
+```
+```text
+[Unit]
+Description=System Check Service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/system-check.sh
+```
+```bash
+# 3. system-check.timer 유닛 생성
+vi /etc/systemd/system/system-check.timer
+```
+```text
+[Unit]
+Description=Run system-check.service every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+
+[Install]
+WantedBy=timers.target
+```
+```bash
+# 4. 데몬 리로드, 타이머 활성화
+systemctl daemon-reload
+systemctl enable --now system-check.timer
+```
+
+#### 검증
+```bash
+systemctl list-timers --all
+systemctl is-enabled system-check.timer
+cat /var/log/system-check.log
+```
+* `system-check.timer` 활성화, `enabled` 상태 확인
+* 1분 후 `/var/log/system-check.log` 날짜 기록 확인
+
+#### 참고
+* `Type=oneshot`: 스크립트 실행 후 종료되는 단발성 서비스 유형
+* `OnCalendar`: `요일 년-월-일 시:분:초` 형식으로 실행 주기 지정
+
+</details>
+
+---
