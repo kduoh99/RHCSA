@@ -143,3 +143,55 @@ systemctl is-enabled httpd
 </details>
 
 ---
+
+### 1-4. 로컬 계정 생성
+
+> 다음 조건에 따라 로컬 계정과 그룹을 구성하시오.
+> * `sysadms` 그룹을 생성해야 한다.
+> * `natasha`, `harry` 사용자를 생성하고 보조 그룹으로 `sysadms`를 지정해야 한다.
+> * `sarah` 사용자를 생성하고 대화형 셸이 없는 상태로 구성하며, `sysadms` 그룹에 속하지 않아야 한다.
+> * 모든 사용자의 비밀번호는 `trootent`로 설정해야 한다.
+> * `sysadms` 그룹은 서버에서 사용자를 추가할 수 있는 권한을 가져야 한다.
+> * `harry` 사용자는 `sudo` 비밀번호 입력 없이 다른 사용자의 비밀번호를 설정할 수 있어야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 보조 그룹 생성
+groupadd sysadms
+
+# 2. 로컬 계정 생성
+useradd -G sysadms natasha
+useradd -G sysadms harry
+useradd -s /sbin/nologin sarah
+
+# 3. 비밀번호 설정
+passwd natasha
+passwd harry
+passwd sarah
+
+# 4. sudo 권한 설정
+visudo
+```
+```text
+%sysadms ALL=(ALL) /usr/sbin/useradd
+harry ALL=(ALL) NOPASSWD: /usr/bin/passwd
+```
+
+#### 검증
+```bash
+id natasha; id harry; id sarah
+grep -E 'natasha|harry|sarah' /etc/passwd /etc/shadow
+sudo -l -U natasha; sudo -l -U harry
+```
+* `natasha`, `harry`의 `sysadms` 그룹 소속 여부 확인 (`sarah` 제외)
+* `sarah`의 `/sbin/nologin` 셸, 세 계정의 비밀번호 설정 확인
+* `natasha`, `harry`의 `sudo` 권한 적용 확인
+
+#### 참고
+* `%<그룹>`: `sudoers` 그룹 지정 접두사
+
+</details>
+
+---
