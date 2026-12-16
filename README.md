@@ -100,3 +100,46 @@ dnf repolist -v
 </details>
 
 ---
+
+### 1-3. Firewall 설정
+
+> 다음 조건에 따라 웹 서버와 방화벽을 구성하시오.
+> * Apache HTTP 서버(`httpd`)를 설치해야 한다.
+> * 사이트 접속 시 `"Welcome to RHEL 10"` 텍스트가 표시되도록 구성해야 한다.
+> * 부팅 시 서비스가 자동으로 시작되어야 한다.
+> * HTTP 서비스 트래픽을 영구적으로 허용하도록 방화벽을 구성해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. httpd 설치
+dnf install -y httpd
+
+# 2. 웹 페이지 생성
+vi /var/www/html/index.html
+```
+```text
+Welcome to RHEL 10
+```
+```bash
+# 3. httpd 활성화
+systemctl enable --now httpd
+
+# 4. 방화벽 HTTP 서비스 영구 허용 후 적용
+firewall-cmd --permanent --add-service=http
+firewall-cmd --reload
+```
+
+#### 검증
+```bash
+curl http://localhost
+firewall-cmd --list-services
+systemctl is-enabled httpd
+```
+* `"Welcome to RHEL 10"` 출력 확인
+* 방화벽 `http` 서비스 허용, `httpd` 부팅 자동 실행(`enabled`) 확인
+
+</details>
+
+---
