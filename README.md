@@ -394,3 +394,50 @@ timedatectl
 </details>
 
 ---
+
+### 1-8. Autofs 설정
+
+> 다음 조건에 따라 Autofs를 구성하시오.
+> * 필요한 NFS, Autofs 패키지를 설치해야 한다.
+> * 원격 디렉터리 `192.168.1.100:/shares/public`을 로컬 디렉터리 `/data/public`에 마운트하도록 Autofs를 구성해야 한다.
+> * 디렉터리에 접근할 때만 온디맨드 방식으로 마운트되어야 한다.
+> * 부팅 시 Autofs가 자동으로 시작되어야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. nfs-utils, autofs 설치
+dnf install -y nfs-utils autofs
+
+# 2. 마스터 맵 설정
+vi /etc/auto.master
+```
+```text
+/data /etc/auto.data
+```
+```bash
+# 3. 세부 맵 파일 생성
+vi /etc/auto.data
+```
+```text
+public -fstype=nfs,rw,sync 192.168.1.100:/shares/public
+```
+```bash
+# 4. autofs 재시작, 부팅 시 자동 실행 설정
+systemctl restart autofs
+systemctl enable autofs
+```
+
+#### 검증
+```bash
+ls /data/public
+df -h /data/public
+systemctl is-enabled autofs
+```
+* `/data/public` 접근 시 온디맨드 자동 마운트 확인
+* `autofs` 부팅 자동 실행(`enabled`) 확인
+
+</details>
+
+---
