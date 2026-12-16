@@ -59,3 +59,44 @@ nmcli; hostnamectl
 </details>
 
 ---
+
+### 1-2. Yum Repository 설정
+
+> 다음 조건에 따라 YUM 저장소를 구성하시오.
+> * **BaseOS:** `http://content.example.com/rhel8.0/x86_64/dvd`
+> * **AppStream:** `http://content.example.com/rhel8.0/x86_64/dvd/AppStream`
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 저장소 설정 파일 생성
+vi /etc/yum.repos.d/rhel.repo
+```
+```ini
+[BaseOS]
+name=BaseOS
+baseurl=http://content.example.com/rhel8.0/x86_64/dvd
+enabled=1
+gpgcheck=0
+
+[AppStream]
+name=AppStream
+baseurl=http://content.example.com/rhel8.0/x86_64/dvd/AppStream
+enabled=1
+gpgcheck=0
+```
+```bash
+# 2. 캐시 초기화
+dnf clean all
+```
+
+#### 검증
+```bash
+dnf repolist -v
+```
+* `BaseOS`, `AppStream` 저장소 활성화 확인
+
+</details>
+
+---
