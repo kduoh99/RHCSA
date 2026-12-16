@@ -490,3 +490,56 @@ cat /root/lines
 </details>
 
 ---
+
+### 1-11-1. 아카이브 생성
+
+> 다음 조건에 따라 아카이브를 생성하시오.
+> * `/usr/local`의 내용을 포함하는 `tar` 아카이브를 생성하고, `bzip2`로 압축하여 `/root/backup.tar.bz2`로 저장해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. bzip2 설치
+dnf install -y bzip2
+
+# 2. bzip2 아카이브 생성
+tar -cvjf /root/backup.tar.bz2 /usr/local
+```
+
+#### 검증
+```bash
+tar -tvf /root/backup.tar.bz2
+```
+* `/root/backup.tar.bz2` 내 `/usr/local` 목록 확인
+
+</details>
+
+---
+
+### 1-11-2. 아카이브 생성
+
+> 다음 조건에 따라 아카이브를 생성하시오.
+> * `/usr/local`의 내용을 포함하는 `tar` 아카이브를 생성하고, `gzip`으로 압축하여 `/root/backup.tar.gz`로 저장해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. gzip 아카이브 생성
+tar -cvzf /root/backup.tar.gz /usr/local
+```
+
+#### 검증
+```bash
+tar -tvf /root/backup.tar.gz
+```
+* `/root/backup.tar.gz` 내 `/usr/local` 목록 확인
+
+#### 참고
+* `tar` 옵션: `-c`(생성), `-v`(과정 출력), `-f`(파일 지정), `-t`(목록 확인)
+* 압축 옵션: `-j`(`bzip2`), `-z`(`gzip`), `-J`(`xz`)
+
+</details>
+
+---
