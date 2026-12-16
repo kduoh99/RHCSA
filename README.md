@@ -353,3 +353,44 @@ ls -ld /shared/projects
 </details>
 
 ---
+
+### 1-7. NTP 설정
+
+> 다음 조건에 따라 NTP를 구성하시오.
+> * 시스템 시간을 `time.bora.net` 서버와 동기화해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. chrony 설치
+dnf install -y chrony
+
+# 2. NTP 서버 설정, 기존 pool 항목 주석 처리
+vi /etc/chrony.conf
+```
+```text
+server time.bora.net iburst
+```
+```bash
+# 3. chronyd 재시작, 부팅 시 자동 실행, NTP 동기화 활성화
+systemctl restart chronyd
+systemctl enable chronyd
+timedatectl set-ntp true
+```
+
+#### 검증
+```bash
+chronyc sources
+timedatectl
+```
+* `time.bora.net` 소스 등록, 동기화 완료(`^*`) 확인
+* `NTP service: active`, `System clock synchronized: yes` 상태 확인
+
+#### 참고
+* `iburst`: 초기 동기화 요청 간격 단축
+* `^?`: 동기화 대기, 연결 실패 상태
+
+</details>
+
+---
