@@ -195,3 +195,99 @@ sudo -l -U natasha; sudo -l -U harry
 </details>
 
 ---
+
+### 1-5-1. Crontab 작업 등록
+
+> 다음 조건에 따라 크론 작업을 구성하시오.
+> * `natasha` 사용자로 2분마다 `logger "EX200 in progress"` 명령을 실행해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. cronie 설치, crond 활성화
+dnf install -y cronie
+systemctl enable --now crond
+
+# 2. natasha 크론탭 등록
+crontab -u natasha -e
+```
+```text
+*/2 * * * * logger "EX200 in progress"
+```
+
+#### 검증
+```bash
+crontab -u natasha -l
+grep "EX200 in progress" /var/log/messages
+```
+* `natasha` 크론탭 등록 확인
+* 2분 후 `/var/log/messages` 로그 기록 확인
+
+</details>
+
+---
+
+### 1-5-2. Crontab 작업 등록
+
+> 다음 조건에 따라 크론 작업을 구성하시오.
+> * `natasha` 사용자로 매일 12:30(로컬 시간)에 `/bin/echo "Hello World"` 명령을 실행해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. cronie 설치, crond 활성화
+dnf install -y cronie
+systemctl enable --now crond
+
+# 2. natasha 크론탭 등록
+crontab -u natasha -e
+```
+```text
+30 12 * * * /bin/echo "Hello World"
+```
+
+#### 검증
+```bash
+crontab -u natasha -l
+```
+* `natasha` 크론탭 등록 확인
+
+#### 참고
+* 시간 필드 순서: `분(0-59) 시(0-23) 일(1-31) 월(1-12) 요일(0-7)`
+
+</details>
+
+---
+
+### 1-5-3. Crontab 접근 제한
+
+> 다음 조건에 따라 크론 작업 생성 권한을 구성하시오.
+> * `tom`, `susan` 사용자만 크론 작업을 생성할 수 있도록 시스템을 구성해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. cronie 설치, crond 활성화
+dnf install -y cronie
+systemctl enable --now crond
+
+# 2. 크론 작업 생성 권한 제한
+vi /etc/cron.allow
+```
+```text
+tom
+susan
+```
+
+#### 검증
+```bash
+cat /etc/cron.allow
+```
+* `/etc/cron.allow` 내 `tom`, `susan` 등록 확인
+
+</details>
+
+---
