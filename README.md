@@ -901,3 +901,47 @@ exit
 </details>
 
 ---
+
+### 2-4. LVM 크기 조정
+
+> 다음 조건에 따라 논리 볼륨 크기를 조정하시오.
+> * `vo` 논리 볼륨과 파일 시스템의 크기를 `230MiB`로 조정해야 한다. (`217MiB` ~ `243MiB` 범위 허용)
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. VG 이름, 현재 크기, 마운트 경로 확인
+lvs; df -Th
+```
+
+#### 확장 (230MiB 미만 시)
+```bash
+# 1. LV, 파일 시스템 동시 확장
+lvextend -r -L 230M /dev/<VG>/vo
+```
+
+#### 축소 (230MiB 초과 시)
+```bash
+# 1. 마운트 해제, 파일 시스템 무결성 검사
+umount <마운트경로>
+e2fsck -f /dev/<VG>/vo
+
+# 2. 파일 시스템, LV 순서대로 축소
+resize2fs /dev/<VG>/vo 230M
+lvreduce -L 230M /dev/<VG>/vo
+
+# 3. 다시 마운트
+mount -a
+```
+
+#### 검증
+```bash
+lvs; df -Th
+```
+* `vo` 크기(`217MiB` ~ `243MiB` 범위) 확인
+* 마운트 상태 유지 확인
+
+</details>
+
+---
