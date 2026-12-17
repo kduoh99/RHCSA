@@ -1041,3 +1041,30 @@ swapon --show
 </details>
 
 ---
+
+### 2-7. Tuned 설정
+
+> 다음 조건에 따라 Tuned를 구성하시오.
+> * 시스템에 권장되는 프로파일을 적용해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. tuned 서비스 활성화
+systemctl enable --now tuned
+
+# 2. 권장 프로파일 확인
+tuned-adm recommend
+
+# 3. 권장 프로파일 적용
+tuned-adm profile virtual-guest
+```
+
+#### 검증
+```bash
+tuned-adm active
+```
+* `Current active profile: virtual-guest` 출력 확인
+
+</details>
