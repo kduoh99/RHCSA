@@ -945,3 +945,58 @@ lvs; df -Th
 </details>
 
 ---
+
+### 2-5. LVM 생성
+
+> 다음 조건에 따라 `wgroup` 볼륨 그룹에서 `wshare` 이름의 논리 볼륨을 생성하시오.
+> * PE 크기는 `8MB`여야 한다.
+> * 논리 볼륨 크기는 `50` extents여야 한다.
+> * `ext4` 파일 시스템으로 포맷하고 `/mnt/wshare`에 마운트해야 한다.
+> * 시스템 재부팅 후에도 자동으로 마운트되어야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 가용 디스크 확인
+lsblk
+
+# 2. LVM 파티션 생성 (n → Enter 반복 → t → lvm → w)
+fdisk /dev/sdb
+
+# 3. PV, VG, LV 생성
+pvcreate /dev/sdb1
+vgcreate -s 8M wgroup /dev/sdb1
+lvcreate -l 50 -n wshare wgroup
+
+# 4. ext4 포맷, 마운트 디렉터리 생성
+mkfs.ext4 /dev/wgroup/wshare
+mkdir /mnt/wshare
+
+# 5. 자동 마운트 설정
+vi /etc/fstab
+```
+```text
+/dev/wgroup/wshare /mnt/wshare ext4 defaults 0 0
+```
+```bash
+# 6. 데몬 리로드, 마운트 적용
+systemctl daemon-reload
+mount -a
+```
+
+#### 검증
+```bash
+vgdisplay wgroup; lvdisplay /dev/wgroup/wshare
+df -Th /mnt/wshare
+```
+* `PE Size 8.00 MiB`, `Current LE 50` 확인
+* `/mnt/wshare`에 `ext4` 파일 시스템 마운트 확인
+
+#### 참고
+* `vgcreate -s <크기>`: PE 크기 지정
+* `lvcreate -l <개수>`: Extent 단위 크기 지정 (`-L`: 용량 단위 지정)
+
+</details>
+
+---
