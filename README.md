@@ -779,3 +779,43 @@ cat /var/log/system-check.log
 </details>
 
 ---
+
+## Node 2
+
+### 2-1. root 비밀번호 재설정
+
+> 다음 조건에 따라 `root` 비밀번호를 재설정하시오.
+> * 시스템에 로그인할 수 있도록 `root` 사용자의 비밀번호를 재설정해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 재부팅 후 GRUB 메뉴에서 e 입력
+# 2. linux 행 맨 끝에 init=/bin/bash 추가 후 Ctrl + x 입력
+
+# 3. 루트 파일 시스템 읽기, 쓰기 재마운트
+mount -o rw,remount /
+
+# 4. root 비밀번호 재설정
+passwd root
+
+# 5. SELinux 재레이블링 예약
+touch /.autorelabel
+
+# 6. init 프로세스 실행
+exec /sbin/init
+```
+
+#### 검증
+```bash
+su - root
+```
+* 재설정한 비밀번호로 `root` 로그인 확인
+
+#### 참고
+* GRUB 메뉴 미표시 시 부팅 직후 `Esc` 입력
+
+</details>
+
+---
