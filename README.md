@@ -1000,3 +1000,44 @@ df -Th /mnt/wshare
 </details>
 
 ---
+
+### 2-6. Swap 파티션 생성
+
+> 다음 조건에 따라 Swap 파티션을 생성하시오.
+> * 크기는 `400MB`여야 한다.
+> * 시스템 재부팅 후에도 자동으로 활성화되어야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. 가용 디스크 확인
+lsblk
+
+# 2. Swap 파티션 생성 (n → Enter 반복 → +400M → t → swap → w)
+fdisk /dev/sdb
+
+# 3. Swap 포맷
+mkswap /dev/sdb2
+
+# 4. 자동 활성화 설정
+vi /etc/fstab
+```
+```text
+/dev/sdb2 swap swap defaults 0 0
+```
+```bash
+# 5. 데몬 리로드, Swap 활성화
+systemctl daemon-reload
+swapon -a
+```
+
+#### 검증
+```bash
+swapon --show
+```
+* `/dev/sdb2` 활성화, `SIZE 400M` 확인
+
+</details>
+
+---
