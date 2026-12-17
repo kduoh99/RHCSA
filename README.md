@@ -860,3 +860,44 @@ dnf repolist -v
 </details>
 
 ---
+
+### 2-3. Flatpak 설정
+
+> 다음 조건에 따라 Flatpak 저장소와 애플리케이션을 구성하시오.
+> * `http://ABC` 경로의 Flatpak 저장소를 `flatdb` 이름으로 등록해야 한다.
+> * 해당 저장소는 `student` 사용자 전용으로 구성해야 한다.
+> * `student` 사용자로 `codium` 애플리케이션을 설치해야 한다.
+
+<details>
+<summary><b>풀이</b></summary>
+
+```bash
+# 1. flatpak 설치
+dnf install -y flatpak
+
+# 2. student 사용자 전환
+su - student
+
+# 3. 사용자 전용 Flatpak 저장소 등록
+flatpak remote-add --user flatdb http://ABC
+
+# 4. codium 애플리케이션 설치
+flatpak install --user -y flatdb codium
+```
+
+#### 검증
+```bash
+flatpak remotes --user
+flatpak list --user
+exit
+```
+* `flatdb` 저장소(`user`) 등록 확인
+* `codium` 설치 확인
+
+#### 참고
+* `--user`: 현재 사용자 전용 범위로 저장소 등록, 애플리케이션 설치
+* `--no-gpg-verify`: GPG 서명 검증이 없는 저장소 등록 시 사용
+
+</details>
+
+---
